@@ -406,6 +406,7 @@ can be pointed at a new corpus without touching Python.
 
 ### Changed
 
+- **The search tool states its result limit.** The `top_k` description of `search` (`rag_retrieve`) ends with `Maximum: <retrieval.max_top_k>`. A request above the limit adds a `note` to the result when the hits fill the limit. See [Agentic tools](https://aihpi.github.io/pilotproject-rag-template/tools/).
 - **Docling 2.72 to 2.118.** The locked Docling turned ligatures into raw glyph
   names in the extracted text: `/uniFB02 uorescence` for "fluorescence",
   `/uniFB01 nally` for "finally", `GLYPH<14>` for a degree sign. Any PDF set by

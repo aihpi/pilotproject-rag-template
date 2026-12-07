@@ -178,6 +178,30 @@ def test_search_declares_document_as_a_list_of_file_names():
     assert properties["document"]["items"] == {"type": "string"}
 
 
+def test_search_shows_the_top_k_limit_in_its_description():
+    """A limit the model cannot see is a limit it keeps asking past. It goes into the
+    description, not into JSON Schema `maximum`: not every OpenAI-compatible backend
+    accepts numeric range keywords in guided decoding."""
+    cfg = RagConfig(retrieval={"top_k": 5, "max_top_k": 8})
+    top_k = get_tool("search").build_schema(cfg)["function"]["parameters"]["properties"]["top_k"]
+    assert top_k["description"].endswith("Maximum: 8.")
+
+
+def test_search_says_when_top_k_was_capped(captured_retrieve):
+    """A model asked for 10 and 15 results, got 5 each time, and could not tell; it
+    can read the missing passages as "the documents say nothing more"."""
+    ctx = ToolContext(default_top_k=2, max_top_k=2)  # the fake retrieve returns 2 hits
+    note = _run("search", {"query": "q", "top_k": 15}, ctx).payload["note"]
+    assert "15" in note and "2" in note
+    assert "note" not in _run("search", {"query": "q", "top_k": 2}, ctx).payload
+
+
+def test_search_adds_no_note_when_the_cap_hid_nothing(captured_retrieve):
+    """Two hits under a limit of 8: there was nothing more to return."""
+    ctx = ToolContext(default_top_k=5, max_top_k=8)
+    assert "note" not in _run("search", {"query": "q", "top_k": 15}, ctx).payload
+
+
 def test_search_scopes_by_document_without_mutating_the_shared_filters(captured_retrieve):
     """ctx is reused across every tool call in a turn. A handler that writes into
     ctx.filters would silently scope all later calls to the first document.
