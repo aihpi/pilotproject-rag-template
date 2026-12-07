@@ -509,15 +509,7 @@ profiles:
     name: "Alle Dokumente"                      # ohne Filter: sucht überall
 ```
 
-`extra_metadata` wird auf jeden Chunk der Quelle kopiert, das Etikett reist also mit
-dem Text mit. Es ist nicht das Einzige, worauf sich filtern lässt: Die Parser legen
-ohnehin `source_file` (den Dateinamen), `page_start`, `page_end`, `section_title` und
-`section_index` auf jeden Chunk, und all das darf ebenfalls in `filterable_fields`
-stehen. Wegen `source_file` kann der Assistent eine Suche auf ein Dokument
-einschränken. `filterable_fields` ist eine Freigabeliste: Ein Filter auf ein Feld, das
-nicht darin steht, wird **stillschweigend ignoriert** — der übliche Grund, warum eine
-Rolle scheinbar nichts tut. `payload_indexes` legt den Qdrant-Index dafür an; ohne ihn
-funktioniert das Filtern weiterhin, scannt aber.
+`extra_metadata` wird auf jeden Chunk der Quelle kopiert, das Etikett reist also mit dem Text mit. Es ist nicht das Einzige, worauf sich filtern lässt: Die Parser legen ohnehin `source_file` (den Dateinamen), `page_start`, `page_end`, `section_title` und `section_index` auf jeden Chunk, und all das darf ebenfalls in `filterable_fields` stehen. Wegen `source_file` kann der Assistent eine Suche auf einzelne Dokumente einschränken. `filterable_fields` ist eine Freigabeliste: Ein Filter auf ein Feld, das nicht darin steht, wird **stillschweigend ignoriert**, was der übliche Grund ist, warum eine Rolle scheinbar nichts tut. `payload_indexes` legt den Qdrant-Index dafür an; ohne ihn funktioniert das Filtern weiterhin, scannt aber.
 
 Ein Profil kann auf eine Kategorie filtern oder auf mehrere gleichzeitig:
 
@@ -567,10 +559,7 @@ dieselbe Strategie.
     Adressatenkreis als die übrigen, gib ihm eine eigene Collection und eine eigene
     Instanz. Ein Filter ist keine Grenze.
 
-Eine Einschränkung noch: Der Assistent kann von sich aus auf ein einzelnes Dokument
-einschränken (das `search`-Tool nimmt ein `document`-Argument, wenn `source_file`
-freigegeben ist), aber keine Kategorie wählen. Die Kategorie kommt über die Rolle, die
-der Nutzer ausgewählt hat.
+Eine Einschränkung noch: Der Assistent kann von sich aus auf einzelne Dokumente einschränken (das `search`-Tool nimmt eine `document`-Liste, wenn `source_file` freigegeben ist), aber keine Kategorie wählen. Die Kategorie kommt über die Rolle, die der Nutzer ausgewählt hat.
 
 Genau das in lauffähiger Form steht in
 `examples/papers/rag.config.multi-source.yaml`. Die Datei teilt die neun

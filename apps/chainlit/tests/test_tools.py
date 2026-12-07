@@ -169,6 +169,15 @@ def test_search_clamps_top_k_to_the_context_maximum(captured_retrieve):
     assert captured_retrieve["top_k"] == 8
 
 
+def test_search_declares_document_as_a_list_of_file_names():
+    """One call over several files gives one ranking and one source numbering. One
+    call per file returns every file's best passages, however weak, and numbers the
+    sources of each call from 1."""
+    properties = get_tool("search").build_schema(RagConfig())["function"]["parameters"]["properties"]
+    assert properties["document"]["type"] == "array"
+    assert properties["document"]["items"] == {"type": "string"}
+
+
 def test_search_scopes_by_document_without_mutating_the_shared_filters(captured_retrieve):
     """ctx is reused across every tool call in a turn. A handler that writes into
     ctx.filters would silently scope all later calls to the first document.
@@ -182,6 +191,23 @@ def test_search_scopes_by_document_without_mutating_the_shared_filters(captured_
     assert captured_retrieve["filters"] == {"source_scope": "public"}
     assert captured_retrieve["soft_filters"] == {"source_file": "report.pdf"}
     assert ctx.filters == {"source_scope": "public"}, "ctx.filters was mutated"
+
+
+@pytest.mark.parametrize(
+    "document,expected",
+    [
+        (["report.pdf", None, "", ["nested.pdf"]], {"source_file": ["report.pdf"]}),
+        ([None, ""], None),
+        ({"name": "a.pdf"}, None),
+        (1.5, None),
+    ],
+)
+def test_search_drops_values_that_are_not_file_names(captured_retrieve, document, expected):
+    """MatchAny and MatchValue raise a ValidationError on None, a dict, a float or a
+    nested list, and nothing above the handler catches it: the turn would fail
+    instead of searching the valid names, or searching unscoped."""
+    _run("search", {"query": "q", "document": document})
+    assert captured_retrieve["soft_filters"] == expected
 
 
 def test_search_payload_keeps_its_back_compat_shape(captured_retrieve):

@@ -95,7 +95,7 @@ retrieval:
   prefetch_limit: 30
   # -------------------------------------------------------------------------- #
 
-  # Lets the `search` tool scope to a single document via its `document` argument.
+  # Lets the `search` tool scope to one or more documents via its `document` list.
   filterable_fields: [source_file]
 
 sources:

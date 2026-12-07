@@ -13,6 +13,7 @@ can be pointed at a new corpus without touching Python.
 
 ### Added
 
+- **The search tool takes a list of documents.** The `document` argument of `search` (`rag_retrieve`) is now a list of file names, so one call searches several documents with one ranking and one source numbering. Before, the model needed one call per document; each call returned that file's best passages, however weak, and numbered its sources from 1. A single file name still works. The number of results applies to the whole call; raise `retrieval.max_top_k` and `retrieval.top_k` if one call should cover many documents. See [Agentic tools](https://aihpi.github.io/pilotproject-rag-template/tools/).
 - **The template can run with its models on one Mac.** Two new pages cover it.
   [Running on a Mac with Ollama](https://aihpi.github.io/pilotproject-rag-template/mac-ollama/)
   sets it up: which models to pull, the `.env` address, the model names in

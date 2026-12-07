@@ -483,14 +483,7 @@ profiles:
     name: "All documents"                      # no filter: searches everything
 ```
 
-`extra_metadata` is copied onto every chunk the source produces, so the label travels
-with the text. It is not the only thing you can filter on: the parsers already put
-`source_file` (the filename), `page_start`, `page_end`, `section_title` and
-`section_index` on every chunk, and any of those can go in `filterable_fields` too.
-`source_file` is the reason the assistant can scope a search to one document. `filterable_fields` is an allow-list: a filter on a field that is not
-listed is **silently ignored**, which is the usual reason a profile appears to do
-nothing. `payload_indexes` builds the Qdrant index for it; without one, filtering
-still works but scans.
+`extra_metadata` is copied onto every chunk the source produces, so the label travels with the text. It is not the only thing you can filter on: the parsers already put `source_file` (the filename), `page_start`, `page_end`, `section_title` and `section_index` on every chunk, and any of those can go in `filterable_fields` too. `source_file` is the reason the assistant can scope a search to one or more documents. `filterable_fields` is an allow-list: a filter on a field that is not listed is **silently ignored**, which is the usual reason a profile appears to do nothing. `payload_indexes` builds the Qdrant index for it; without one, filtering still works but scans.
 
 A profile can filter on one category or on several at once:
 
@@ -538,9 +531,7 @@ leaflet and a twenty-page handbook do not want the same strategy.
     the others, give it its own collection and its own instance. A filter is not a
     boundary.
 
-One limit worth knowing: the assistant can narrow a search to a single document on its
-own (the `search` tool takes a `document` argument when `source_file` is filterable),
-but it cannot choose a category. Categories come from the role the user picked.
+One limit worth knowing: the assistant can narrow a search to one or more documents on its own (the `search` tool takes a `document` list when `source_file` is filterable), but it cannot choose a category. Categories come from the role the user picked.
 
 A runnable version of exactly this lives in
 `examples/papers/rag.config.multi-source.yaml`. It splits the nine shipped papers into

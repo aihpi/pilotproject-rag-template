@@ -35,10 +35,7 @@ tools:
 
 ### `search`
 
-The ordinary search, and the only one older setups had. It takes a `query`, a
-number of results (`top_k`), and optionally one `document` to search inside. That
-last one only works if you allow filtering by file name, via
-`retrieval.filterable_fields: [source_file]`; otherwise it is quietly ignored.
+The ordinary search, and the only one older setups had. It takes a `query`, a number of results (`top_k`), and optionally a list of documents (`document`) to search inside. One call over several documents ranks their passages together and numbers the sources once. The number of results applies to the whole call, not to each document. If one call should cover many documents, raise `retrieval.max_top_k`, the most the model may ask for, and `retrieval.top_k`, the number it gets when it does not ask. `document` only works if you allow filtering by file name, via `retrieval.filterable_fields: [source_file]`; otherwise it is quietly ignored.
 
 For compatibility with older setups, this one tool takes its wording from the
 `tool:` block rather than from `tools.descriptions`.
