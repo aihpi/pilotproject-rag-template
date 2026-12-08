@@ -103,7 +103,9 @@ Get the project as described in [Getting Started](getting-started.md):
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # the newest release
+cd apps/chainlit
 cp .env.example .env
 ```
 

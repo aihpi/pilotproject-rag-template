@@ -35,9 +35,13 @@ all inside the container.
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # the newest release
+cd apps/chainlit
 cp .env.example .env
 ```
+
+Git reports a "detached HEAD" after the `checkout`. That is normal for a release and needs no action.
 
 Open the new `.env` file and fill in the address and key of your AI service.
 Nothing works until those two are set.

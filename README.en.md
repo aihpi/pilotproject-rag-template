@@ -57,10 +57,14 @@ Copy these lines into a terminal, one block at a time:
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # the newest release
+cd apps/chainlit
 
 cp .env.example .env            # copies the template, now fill in .env
 ```
+
+Git reports a "detached HEAD" after the `checkout`. That is normal for a release and needs no action.
 
 Open the new `.env` file and fill in the address and key for your AI service.
 Then check them before you start:
@@ -108,12 +112,13 @@ uv run chainlit run app.py                # http://localhost:8000
 
 ## Updating to a newer version
 
-If it is already running and you want the latest changes, it is three commands.
+If it is already running and you want the newest release, it is four commands. The [Releases](https://github.com/aihpi/pilotproject-rag-template/releases) page shows which version is the newest. Read its section in [CHANGELOG.md](CHANGELOG.md) first: its "Upgrade notes" say when a setting changes or the documents have to be read in again.
 
 With Docker, the usual way:
 
 ```bash
-git pull
+git fetch --tags
+git checkout "$(git describe --tags --abbrev=0 origin/main)"
 cd apps/chainlit
 docker compose up -d --build
 ```
@@ -133,7 +138,8 @@ decision rather than a side effect of updating.
 Without Docker:
 
 ```bash
-git pull
+git fetch --tags
+git checkout "$(git describe --tags --abbrev=0 origin/main)"
 cd apps/chainlit
 uv sync
 ```
