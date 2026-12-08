@@ -11,6 +11,10 @@ Turned a single-purpose domain assistant into a reusable, config-driven RAG
 template: one declarative YAML describes an entire instance, so the same codebase
 can be pointed at a new corpus without touching Python.
 
+### Upgrade notes
+
+- **Check your Qdrant version before updating.** `docker-compose.yml` now pins Qdrant to v1.17.1 instead of `latest`, and Qdrant does not support downgrades. The JSON at `http://localhost:6333` (or the port in `QDRANT_PORT`) shows the running version. If it is newer than 1.17.1, set `image:` of the `qdrant` service to that version in your Compose override before `docker compose up`.
+
 ### Added
 
 - **The search tool takes a list of documents.** The `document` argument of `search` (`rag_retrieve`) is now a list of file names, so one call searches several documents with one ranking and one source numbering. Before, the model needed one call per document; each call returned that file's best passages, however weak, and numbered its sources from 1. A single file name still works. The number of results applies to the whole call; raise `retrieval.max_top_k` and `retrieval.top_k` if one call should cover many documents. See [Agentic tools](https://aihpi.github.io/pilotproject-rag-template/tools/).
@@ -406,6 +410,8 @@ can be pointed at a new corpus without touching Python.
   figure and is charged accordingly.
 
 ### Changed
+
+- **Qdrant is pinned to v1.17.1 instead of `latest`.** `docker-compose.yml` and the commands for running without Docker pulled whatever Qdrant was newest, so two installations of the same template version could run different databases, and a new installation got a server several minor versions ahead of the `qdrant-client` the app locks (1.16.2), which the client warns about. 1.17 is one minor version from the client. See the upgrade notes above before updating.
 
 - **The search tool states its result limit.** The `top_k` description of `search` (`rag_retrieve`) ends with `Maximum: <retrieval.max_top_k>`. A request above the limit adds a `note` to the result when the hits fill the limit. See [Agentic tools](https://aihpi.github.io/pilotproject-rag-template/tools/).
 - **Docling 2.72 to 2.118.** The locked Docling turned ligatures into raw glyph

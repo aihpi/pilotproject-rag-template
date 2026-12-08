@@ -89,7 +89,7 @@ which is a good file to look at first.
 ```bash
 cd apps/chainlit
 uv sync                                   # use uv, not pip (see Updating below)
-docker run -p 6333:6333 qdrant/qdrant     # storage for the searchable text
+docker run -p 6333:6333 qdrant/qdrant:v1.17.1  # storage for the searchable text
 
 export RAG_CONFIG=examples/papers/rag.config.yaml
 uv run python -m kb.ingest                # read the documents in
