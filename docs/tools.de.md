@@ -36,12 +36,7 @@ tools:
 
 ### `search`
 
-Die gewöhnliche Suche, und das Einzige, was ältere Einrichtungen hatten. Sie
-nimmt eine Frage (`query`), eine Trefferzahl (`top_k`) und optional ein einzelnes
-`document`, in dem gesucht werden soll. Letzteres funktioniert nur, wenn du das
-Filtern nach Dateinamen erlaubst, über
-`retrieval.filterable_fields: [source_file]`, sonst wird es stillschweigend
-ignoriert.
+Die gewöhnliche Suche, und das Einzige, was ältere Einrichtungen hatten. Sie nimmt eine Frage (`query`), eine Trefferzahl (`top_k`) und optional eine Liste von Dokumenten (`document`), in denen gesucht werden soll. Ein Aufruf über mehrere Dokumente ordnet ihre Abschnitte gemeinsam und nummeriert die Quellen einmal. Die Trefferzahl gilt für den ganzen Aufruf, nicht pro Dokument. Soll ein Aufruf viele Dokumente abdecken, erhöhe `retrieval.max_top_k`, die höchste Zahl, die das Modell anfragen darf, und `retrieval.top_k`, die Zahl, die es ohne Angabe bekommt. `document` funktioniert nur, wenn du das Filtern nach Dateinamen erlaubst, über `retrieval.filterable_fields: [source_file]`, sonst wird es stillschweigend ignoriert.
 
 Aus Kompatibilität mit älteren Einrichtungen nimmt ausgerechnet dieses Tool seine
 Texte aus dem `tool:`-Block statt aus `tools.descriptions`.
