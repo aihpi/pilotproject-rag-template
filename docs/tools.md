@@ -40,6 +40,8 @@ The ordinary search, and the only one older setups had. It takes a `query`, a nu
 For compatibility with older setups, this one tool takes its wording from the
 `tool:` block rather than from `tools.descriptions`.
 
+The `top_k` description tells the model the highest number it may ask for, `retrieval.max_top_k`. If it asks for more anyway and the hits fill the limit, it gets `max_top_k` results and a `note` in the result saying the number was capped.
+
 ### `list_documents`
 
 Lists every document: its exact file name, title, how many pieces it was split

@@ -41,6 +41,8 @@ Die gewöhnliche Suche, und das Einzige, was ältere Einrichtungen hatten. Sie n
 Aus Kompatibilität mit älteren Einrichtungen nimmt ausgerechnet dieses Tool seine
 Texte aus dem `tool:`-Block statt aus `tools.descriptions`.
 
+Die Beschreibung von `top_k` nennt dem Modell die höchste Trefferzahl, die es anfragen darf, `retrieval.max_top_k`. Fragt es trotzdem nach mehr und füllen die Treffer die Grenze, bekommt es `max_top_k` Treffer und im Ergebnis eine `note`, dass die Zahl gekappt wurde.
+
 ### `list_documents`
 
 Listet jedes Dokument auf: den exakten Dateinamen, den Titel, in wie viele Stücke
