@@ -196,6 +196,7 @@ can be pointed at a new corpus without touching Python.
 
 ### Fixed
 
+- **A repeated tool call shows the same step output as the first.** Within one answer, an identical tool call is served from a cache that now keeps the tool's step output too. Before, the repeated step showed `{"hits": N, "cached": true}`, and `{"hits": 0, ...}` for `list_documents`. The step input still marks the call as cached.
 - **Reading documents in with Ollama no longer stops at the first long section.**
   The semantic chunker sent every sentence of a section in one embedding request,
   and Ollama rejects requests with more than about 130 texts ("connection reset by

@@ -3667,7 +3667,8 @@ async def main(message: cl.Message):
         content = ""
         current_msg = assistant_msg
         aggregated_by_key: dict[tuple[str, int | None, str], Any] = {}
-        cached_tool_payloads: dict[str, tuple[list[Any], dict[str, Any]]] = {}
+        # Keeps the step output too, so a repeat shows what the first call showed.
+        cached_tool_payloads: dict[str, tuple[list[Any], dict[str, Any], Any]] = {}
 
         max_tool_rounds_raw = os.getenv("MAX_TOOL_CALL_ROUNDS", "12")
         try:
@@ -3703,10 +3704,10 @@ async def main(message: cl.Message):
                 args = json.loads(tool_call.function.arguments or "{}")
                 signature = f"{function_name}:{json.dumps(args, ensure_ascii=False, sort_keys=True)}"
                 if signature in cached_tool_payloads:
-                    results, tool_payload = cached_tool_payloads[signature]
+                    results, tool_payload, step_output = cached_tool_payloads[signature]
                     with cl.Step(name=function_name, type="tool") as step:
                         step.input = {**args, "cached": True}
-                        step.output = {"hits": len(results), "cached": True}
+                        step.output = step_output
                 else:
                     cfg = get_config()
                     ctx = ToolContext(
@@ -3724,7 +3725,8 @@ async def main(message: cl.Message):
                         tool_result = await tool.handler(args, ctx)
                         results = tool_result.results
                         tool_payload = tool_result.payload
-                        step.output = tool_result.step_output or {"hits": len(results)}
+                        step_output = tool_result.step_output or {"hits": len(results)}
+                        step.output = step_output
                     print(
                         "[DEBUG] tool_call",
                         "name=",
@@ -3732,7 +3734,7 @@ async def main(message: cl.Message):
                         "hits=",
                         len(results),
                     )
-                    cached_tool_payloads[signature] = (results, tool_payload)
+                    cached_tool_payloads[signature] = (results, tool_payload, step_output)
 
                 for item in results:
                     # First writer wins. The score comparison this replaces preferred
