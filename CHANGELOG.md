@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 Turned a single-purpose domain assistant into a reusable, config-driven RAG
 template: one declarative YAML describes an entire instance, so the same codebase
 can be pointed at a new corpus without touching Python.
