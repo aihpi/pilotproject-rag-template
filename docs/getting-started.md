@@ -183,7 +183,7 @@ You need Python 3.12 or newer and a running Qdrant.
 ```bash
 cd apps/chainlit
 uv sync                                   # use uv, not pip
-docker run -p 6333:6333 qdrant/qdrant     # storage for the searchable text
+docker run -p 6333:6333 qdrant/qdrant:v1.17.1  # storage for the searchable text
 
 export RAG_CONFIG=examples/papers/my-rag.yaml
 uv run python -m kb.ingest --recreate     # read the documents in

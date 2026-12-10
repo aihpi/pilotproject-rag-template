@@ -17,6 +17,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          # The version of the Docker image (python:3.12-slim); without it uv
+          # picks the newest Python and the tests miss what is deployed.
+          python-version: "3.12"
       - name: Install app
         run: uv sync
       - name: Run tests

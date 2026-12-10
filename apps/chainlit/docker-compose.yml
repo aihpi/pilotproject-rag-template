@@ -20,7 +20,7 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
 
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.17.1
     container_name: rag-qdrant
     volumes:
       - qdrant_data:/qdrant/storage
