@@ -25,11 +25,11 @@ def _schema(cfg: "RagConfig") -> dict[str, Any]:
     document_desc = (
         "Optionale Liste exakter source_file-Werte, um die Suche auf diese Dokumente "
         "einzuschränken. Mehrere Dokumente gehören in einen Aufruf. Die top_k Treffer "
-        "gelten für alle zusammen, ein Dokument kann also leer ausgehen."
+        "gelten für alle zusammen. Namen ohne Treffer erscheinen in unmatched_documents."
         if de
         else "Optional list of exact source_file values to scope the search to these "
         "documents. Pass several documents in one call. The top_k results are shared "
-        "across them, so a document may get none."
+        "across them. Names that contribute no result appear in unmatched_documents."
     )
     return {
         "type": "function",
@@ -85,6 +85,12 @@ async def _search(args: dict[str, Any], ctx: ToolContext) -> ToolResult:
     )
     context, cites, kept = render_context(results)
     payload = {"query": query, "context": context, "citations": cites}
+    if document:
+        requested = document if isinstance(document, list) else [document]
+        result_sources = {r.metadata.get("source_file") for r in results}
+        unmatched = [n for n in requested if n not in result_sources]
+        if unmatched:
+            payload["unmatched_documents"] = unmatched
     if asked > top_k and len(results) >= top_k:
         # Told to the model: missing passages otherwise read as "nothing more found".
         # Fewer hits than the limit means the cap hid nothing, so no note then.
