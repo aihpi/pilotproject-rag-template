@@ -2,21 +2,15 @@
 
 ## Status: prototype
 
-This repository is a **research and teaching prototype**, not a hardened
-product. It has not been security-audited, has no supported release line, and
-carries **no security guarantee for production use**. If you deploy it beyond a
-local or internal experiment, treat it as your own system: review the code,
-review the dependencies, and put it behind your own authentication, network and
-logging controls.
+This repository is a **research and teaching prototype**, not a hardened product. It has not been security-audited and carries **no security guarantee for production use**. If you deploy it beyond a local or internal experiment, treat it as your own system: review the code, review the dependencies, and put it behind your own authentication, network and logging controls.
+
+## Supported versions
+
+Security fixes go into the newest [release](https://github.com/aihpi/pilotproject-rag-template/releases) only. Older releases get no fixes; update to the newest one.
 
 ## Reporting a vulnerability
 
-There is no dedicated security mailbox for this project. Please open a
-[GitHub issue](https://github.com/aihpi/pilotproject-rag-template/issues) and
-describe the problem. Be aware that issues are **public**, so for anything you
-consider sensitive, open a minimal issue asking for a private contact channel and
-wait for a maintainer to reply before posting details. Reports are handled on a
-best-effort basis; there is no guaranteed response time.
+Report a vulnerability privately through [Report a vulnerability](https://github.com/aihpi/pilotproject-rag-template/security/advisories/new) in the repository's Security tab. Only the maintainers see the report. Do not open a public issue for it. Reports are handled on a best-effort basis; there is no guaranteed response time.
 
 ## Before you deploy
 

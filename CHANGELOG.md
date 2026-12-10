@@ -14,6 +14,7 @@ can be pointed at a new corpus without touching Python.
 ### Upgrade notes
 
 - **Check your Qdrant version before updating.** `docker-compose.yml` now pins Qdrant to v1.17.1 instead of `latest`, and Qdrant does not support downgrades. The JSON at `http://localhost:6333` (or the port in `QDRANT_PORT`) shows the running version. If it is newer than 1.17.1, set `image:` of the `qdrant` service to that version in your Compose override before `docker compose up`.
+- **Updating now checks out a release tag instead of following `main`.** The update commands in the README check out the newest release. A checkout that followed `main` with `git pull` can be newer than that release: if `git describe --tags` prints something like `v0.1.0-3-gabc1234`, your checkout is 3 commits past `v0.1.0`, and the update commands would move it back. Keep running `git pull` on `main` until the next release, then switch to the update commands.
 
 ### Added
 
@@ -410,6 +411,10 @@ can be pointed at a new corpus without touching Python.
   figure and is charged accordingly.
 
 ### Changed
+
+- **Installing and updating use release tags.** The README and Getting started check out the newest release tag after `git clone`, and updating fetches the tags and checks out the newest one instead of running `git pull` on `main`, which can hold changes that are not released yet. Read the release's section in this file before updating: its Upgrade notes say when a setting changes or the documents have to be read in again.
+
+- **Vulnerabilities are reported privately.** `SECURITY.md` points to GitHub's Report a vulnerability form instead of a public issue, and says that fixes go into the newest release only.
 
 - **Qdrant is pinned to v1.17.1 instead of `latest`.** `docker-compose.yml` and the commands for running without Docker pulled whatever Qdrant was newest, so two installations of the same template version could run different databases, and a new installation got a server several minor versions ahead of the `qdrant-client` the app locks (1.16.2), which the client warns about. 1.17 is one minor version from the client. See the upgrade notes above before updating.
 

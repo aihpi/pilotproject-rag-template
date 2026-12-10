@@ -18,6 +18,7 @@ debt, added packages, the unhappy path.)
 2.
 - [ ] The code is easy to understand: self-explanatory, or commented if necessary
 - [ ] I quickly reviewed the code diff in GitHub
+- [ ] The PR adds or changes a test, or the description says why not
 - [ ] Docs and `CHANGELOG.md` are updated in this PR
 - [ ] `uv run pytest tests/ -q` passes (and I started the app once if this touches
       ingestion or the UI)

@@ -36,9 +36,13 @@ steckt alles im Container.
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # die neueste Version
+cd apps/chainlit
 cp .env.example .env
 ```
+
+Git meldet nach dem `checkout` einen „detached HEAD". Das ist bei einer Version normal, du musst nichts tun.
 
 Öffne die neue Datei `.env` und trage Adresse und Schlüssel deines KI-Dienstes
 ein. Ohne diese beiden Angaben funktioniert nichts.

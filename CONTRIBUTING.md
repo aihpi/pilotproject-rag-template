@@ -28,9 +28,9 @@ cd apps/chainlit
 RAG_CONFIG=config/default.yaml uv run pytest tests/ -q
 ```
 
-The tests pin the neutral baseline config on purpose, so they do not depend on
-whichever instance your `.env` selects. Run them before opening a PR, and add
-cases for new parsers, chunkers, tools or config fields.
+The tests pin the neutral baseline config on purpose, so they do not depend on whichever instance your `.env` selects. CI runs them on every PR, on Python 3.12 like the Docker image.
+
+Every PR that fixes a bug or adds a feature adds or changes a test that fails without the change. If a change cannot be tested, the PR description says why.
 
 ## Documentation
 
@@ -68,6 +68,20 @@ migrated. Keep the subject imperative and under ~72 characters.
 3. Run the tests, and start the app once if you touched ingestion or the UI.
 4. Fill in `.github/PULL_REQUEST_TEMPLATE.md` — link the issue and say *why*.
 5. Squash-merge; the squashed subject becomes the history entry.
+
+`main` is protected: changes reach it only through a PR, the checks `Tests` and `Docs build (strict)` must pass, and only squash merges are possible. Maintainers merge their own PRs once CI is green and the checklist in the PR template is done. A PR from anyone else needs a maintainer's review.
+
+## Versions and releases
+
+Releases are tags `vMAJOR.MINOR.PATCH` following [Semantic Versioning](https://semver.org/). Installations check out a release tag, so `main` may hold changes that are not released yet. Before 1.0.0, a minor release holds new features and breaking changes, a patch release only fixes.
+
+`CHANGELOG.md` collects every change under `## [Unreleased]`. A change that needs action when updating, such as a renamed or removed setting, a changed data layout or documents that have to be read in again, also gets a line under `### Upgrade notes`, the first subsection of `## [Unreleased]`.
+
+To release version `X.Y.Z`:
+
+1. Open a PR `chore(release): vX.Y.Z`. It runs `uv version X.Y.Z` in the repo root and in `apps/chainlit`, renames `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` with a new empty `## [Unreleased]` above it.
+2. Squash-merge it.
+3. Run `gh release create vX.Y.Z --target <full SHA of the release commit> --title vX.Y.Z --notes "..."`. It creates the tag and the release; the notes link to the version's section in `CHANGELOG.md`, and they say so when the release fixes a vulnerability.
 
 ## Do not commit
 

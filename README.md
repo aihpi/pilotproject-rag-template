@@ -60,10 +60,14 @@ Kopiere diese Zeilen blockweise in ein Terminal:
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # die neueste Version
+cd apps/chainlit
 
 cp .env.example .env            # legt die Vorlage an, jetzt .env ausfüllen
 ```
+
+Git meldet nach dem `checkout` einen „detached HEAD". Das ist bei einer Version normal, du musst nichts tun.
 
 Öffne die neue Datei `.env` und trage dort Adresse und Zugangsschlüssel deines
 KI-Dienstes ein. Prüfe sie dann, bevor du startest:
@@ -112,13 +116,13 @@ uv run chainlit run app.py                # http://localhost:8000
 
 ## Auf eine neuere Version aktualisieren
 
-Läuft die App schon und du möchtest die neuesten Änderungen, sind es drei
-Befehle.
+Läuft die App schon und du möchtest die neueste Version, sind es vier Befehle. Welche Version die neueste ist, zeigt die Seite [Releases](https://github.com/aihpi/pilotproject-rag-template/releases). Lies vorher ihren Abschnitt in der [CHANGELOG.md](CHANGELOG.md): unter „Upgrade notes" steht, wenn sich eine Einstellung ändert oder du die Dokumente neu einlesen musst.
 
 Mit Docker, der übliche Weg:
 
 ```bash
-git pull
+git fetch --tags
+git checkout "$(git describe --tags --abbrev=0 origin/main)"
 cd apps/chainlit
 docker compose up -d --build
 ```
@@ -139,7 +143,8 @@ die Nebenwirkung eines Updates.
 Ohne Docker:
 
 ```bash
-git pull
+git fetch --tags
+git checkout "$(git describe --tags --abbrev=0 origin/main)"
 cd apps/chainlit
 uv sync
 ```

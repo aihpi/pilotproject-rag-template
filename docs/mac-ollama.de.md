@@ -103,7 +103,9 @@ Hol das Projekt wie in [Erste Schritte](getting-started.md) beschrieben:
 
 ```bash
 git clone https://github.com/aihpi/pilotproject-rag-template.git
-cd pilotproject-rag-template/apps/chainlit
+cd pilotproject-rag-template
+git checkout "$(git describe --tags --abbrev=0)"   # die neueste Version
+cd apps/chainlit
 cp .env.example .env
 ```
 
