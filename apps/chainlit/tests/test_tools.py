@@ -241,6 +241,46 @@ def test_search_payload_keeps_its_back_compat_shape(captured_retrieve):
 
 
 # --------------------------------------------------------------------------- #
+# search — unmatched_documents
+# --------------------------------------------------------------------------- #
+def test_search_reports_unmatched_when_requested_doc_not_in_results(monkeypatch):
+    """A name the model wrote that contributes no chunk must appear in
+    unmatched_documents so the model can tell the user it was not recognised."""
+
+    async def fake_retrieve(query, top_k, filters=None, soft_filters=None, collection=None):
+        # Results come from corpus — not from the requested document.
+        return [rag_tool.RagResult(text="corpus chunk", score=0.8, metadata={"source_file": "other.pdf"})]
+
+    monkeypatch.setattr(rag_tool, "retrieve", fake_retrieve)
+    result = _run("search", {"query": "q", "document": ["ghost.pdf"]})
+    assert result.payload["unmatched_documents"] == ["ghost.pdf"]
+
+
+def test_search_reports_only_the_missing_name_in_a_partial_match(monkeypatch):
+    """When some requested documents contribute results and others do not, only
+    the missing names appear in unmatched_documents."""
+
+    async def fake_retrieve(query, top_k, filters=None, soft_filters=None, collection=None):
+        return [rag_tool.RagResult(text="chunk", score=0.9, metadata={"source_file": "real.pdf"})]
+
+    monkeypatch.setattr(rag_tool, "retrieve", fake_retrieve)
+    result = _run("search", {"query": "q", "document": ["real.pdf", "ghost.pdf"]})
+    assert result.payload["unmatched_documents"] == ["ghost.pdf"]
+
+
+def test_search_no_unmatched_documents_when_all_requested_docs_found(monkeypatch):
+    """All requested names appear in results — unmatched_documents must not be
+    added to the payload (back-compat: callers that read the three fixed keys)."""
+
+    async def fake_retrieve(query, top_k, filters=None, soft_filters=None, collection=None):
+        return [rag_tool.RagResult(text="chunk", score=0.9, metadata={"source_file": "report.pdf"})]
+
+    monkeypatch.setattr(rag_tool, "retrieve", fake_retrieve)
+    result = _run("search", {"query": "q", "document": ["report.pdf"]})
+    assert "unmatched_documents" not in result.payload
+
+
+# --------------------------------------------------------------------------- #
 # expand_context
 # --------------------------------------------------------------------------- #
 def test_expand_context_reports_missing_arguments_instead_of_raising():

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `rag_retrieve` now returns `unmatched_documents` in its payload when a requested document name contributes no results. This covers both the case where the name does not exist in the index and the case where the document exists but has no chunks relevant to the query. The model can use this to inform the user of an unrecognised or mistyped document name.
+
 ## [0.1.0] - 2026-12-10
 
 Turned a single-purpose domain assistant into a reusable, config-driven RAG
