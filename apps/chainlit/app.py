@@ -1917,10 +1917,16 @@ def _build_citation_history_view(
         if focal_pos is not None and focal_pos != 0:
             display_order.insert(0, display_order.pop(focal_pos))
 
-    focal_answer_number = display_order[0][0] if focal_step_id and display_order else None
+    focal_found = (
+        display_order
+        and isinstance(focal_step_id, str)
+        and focal_step_id.strip()
+        and display_order[0][1].get("step_id") == focal_step_id
+    )
+    focal_answer_number = display_order[0][0] if focal_found else None
     for answer_number, item in display_order:
         label = f"## Antwort {answer_number}"
-        if answer_number == focal_answer_number and isinstance(focal_step_id, str) and focal_step_id.strip():
+        if answer_number == focal_answer_number:
             label += " (aktuell)"
         lines.append(label)
         answer_rows = _sanitize_source_rows_payload(item["source_rows"])

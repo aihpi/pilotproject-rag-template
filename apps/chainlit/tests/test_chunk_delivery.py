@@ -300,10 +300,13 @@ def test_build_citation_history_view_focal_step_comes_first():
         "focal on already-first step must keep default order"
     )
 
-    # Unknown focal_step_id: falls back to default order
+    # Unknown focal_step_id: falls back to default order, no "(aktuell)" label
     content_unknown, _ = app._build_citation_history_view(history, focal_step_id="nonexistent")
     assert content_unknown.index("Antwort 2") < content_unknown.index("Antwort 1"), (
         "unknown focal_step_id must fall back to default newest-first order"
+    )
+    assert "(aktuell)" not in content_unknown, (
+        "unknown focal_step_id must not label any answer as (aktuell)"
     )
 
 
