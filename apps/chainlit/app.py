@@ -1254,6 +1254,7 @@ def _normalize_source_alias_mentions(
     text: str,
     alias_by_index: dict[int, str],
     alias_by_number: dict[int, str] | None = None,
+    extra_token_word: str | None = None,
 ) -> str:
     if not text or (not alias_by_index and not alias_by_number):
         return text
@@ -1291,6 +1292,38 @@ def _normalize_source_alias_mentions(
         text,
         flags=re.IGNORECASE,
     )
+
+    # Normalize tokens written with a non-German token_word (e.g. "Source N: ... (p.4)").
+    # The German pipeline hardcodes "Quelle" in the alias; a custom token_word in the
+    # system prompt would otherwise survive post-processing as raw text.
+    if extra_token_word and extra_token_word.lower() != "quelle":
+        ew = re.escape(extra_token_word)
+        page_abbrs = r"(?:S\.?|Seite|p\.?|page)"
+        text = re.sub(
+            rf"\b{ew}\s*([0-9]+)\s*:\s*[^\n]*?\({page_abbrs}\s*[^)\n]+\)",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"【\s*{ew}\s*([0-9]+)\s*:\s*[^】]+\s*】",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"\[\s*{ew}\s*([0-9]+)\s*:\s*[^\]]+\s*\]",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"\b{ew}\s*([0-9]+)\b(?!\s*:)",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+
     return text
 
 
@@ -4017,8 +4050,15 @@ async def main(message: cl.Message):
         # Link explicit alias mentions like "Quelle 3: ... (S.312-313)" early,
         # before normalization potentially removes the numeric anchor.
         content = _inject_source_alias_links(content, alias_by_ref, url_by_ref)
-        # Normalize model-written "Quelle n: ..." strings to exact alias values.
-        content = _normalize_source_alias_mentions(content, alias_by_index, alias_by_ref)
+        # Normalize model-written citation tokens to exact alias values.
+        # Pass the configured token_word so non-German deployments (or system prompts
+        # that use a custom token) are handled alongside the hardcoded "Quelle" patterns.
+        content = _normalize_source_alias_mentions(
+            content,
+            alias_by_index,
+            alias_by_ref,
+            extra_token_word=get_config().citation.token_word,
+        )
         # Fallback: if model index does not match retrieved order, map by title/page similarity.
         content = _normalize_source_mentions_by_content(content, source_rows)
         # Repair model outputs like: "Quelle 1: ... (S.30)(/sources/pdf/...)" to markdown links.

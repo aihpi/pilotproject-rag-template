@@ -202,6 +202,41 @@ def test_the_alias_number_is_the_retrieval_index_not_a_running_counter():
         assert repaired == "Quelle 3: Methods (S.5-6)", written
 
 
+def test_normalize_source_alias_mentions_non_german_token():
+    """Tokens using a non-German token_word (e.g. 'Source') are normalized to the
+    exact alias when extra_token_word is supplied.
+
+    Without the fix, 'Source N: ...' survived post-processing as raw text because
+    _normalize_source_alias_mentions only matched 'Quelle N:' patterns.
+    """
+    import app
+
+    alias_by_index = {1: "Quelle 1: Methods (S.5-6)"}
+
+    for written in (
+        "Source 1: Methods (S.5)",
+        "Source 1: Methoden (Seite 5-6)",
+        "Source 1: Methods (p.5)",
+        "Source 1: Methods (page 5-6)",
+        "membrane Source 1: Methods (S.5) further text",
+    ):
+        repaired = app._normalize_source_alias_mentions(
+            written, alias_by_index, extra_token_word="Source"
+        )
+        assert "Quelle 1: Methods (S.5-6)" in repaired, written
+        assert "Source 1" not in repaired, written
+
+    plain = app._normalize_source_alias_mentions(
+        "see Source 1 for details", alias_by_index, extra_token_word="Source"
+    )
+    assert "Quelle 1: Methods (S.5-6)" in plain, "plain Source N also normalized"
+
+    unchanged = app._normalize_source_alias_mentions(
+        "Source 1: Methods (S.5)", alias_by_index
+    )
+    assert unchanged == "Source 1: Methods (S.5)", "without extra_token_word: no change"
+
+
 def test_a_clamped_window_still_contains_the_section_it_was_asked_about(monkeypatch):
     """`expand_context` sorts ascending, so clamping with `selected[:cap]` returned
     the head of the document. Asked about section 350 with a 300 window it handed
