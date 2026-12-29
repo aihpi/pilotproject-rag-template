@@ -1254,6 +1254,7 @@ def _normalize_source_alias_mentions(
     text: str,
     alias_by_index: dict[int, str],
     alias_by_number: dict[int, str] | None = None,
+    extra_token_word: str | None = None,
 ) -> str:
     if not text or (not alias_by_index and not alias_by_number):
         return text
@@ -1291,6 +1292,38 @@ def _normalize_source_alias_mentions(
         text,
         flags=re.IGNORECASE,
     )
+
+    # Normalize tokens written with a non-German token_word (e.g. "Source N: ... (p.4)").
+    # The German pipeline hardcodes "Quelle" in the alias; a custom token_word in the
+    # system prompt would otherwise survive post-processing as raw text.
+    if extra_token_word and extra_token_word.lower() != "quelle":
+        ew = re.escape(extra_token_word)
+        page_abbrs = r"(?:S\.?|Seite|p\.?|page)"
+        text = re.sub(
+            rf"\b{ew}\s*([0-9]+)\s*:\s*[^\n]*?\({page_abbrs}\s*[^)\n]+\)",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"【\s*{ew}\s*([0-9]+)\s*:\s*[^】]+\s*】",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"\[\s*{ew}\s*([0-9]+)\s*:\s*[^\]]+\s*\]",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            rf"\b{ew}\s*([0-9]+)\b(?!\s*:)",
+            repl,
+            text,
+            flags=re.IGNORECASE,
+        )
+
     return text
 
 
@@ -1827,7 +1860,11 @@ def _sanitize_citation_history(raw_history: Any) -> list[dict[str, Any]]:
         source_rows = _sanitize_source_rows_payload(item.get("source_rows"))
         if not isinstance(panel_content, str) or not panel_content.strip():
             continue
-        cleaned.append({"panel_content": panel_content, "source_rows": source_rows})
+        entry: dict[str, Any] = {"panel_content": panel_content, "source_rows": source_rows}
+        step_id = item.get("step_id")
+        if isinstance(step_id, str) and step_id.strip():
+            entry["step_id"] = step_id
+        cleaned.append(entry)
     return cleaned
 
 
@@ -1836,12 +1873,15 @@ def _append_citation_history(
     panel_content: str | None,
     source_rows: list[dict[str, Any]],
     *,
+    step_id: str | None = None,
     max_entries: int = 60,
 ) -> list[dict[str, Any]]:
     if not isinstance(panel_content, str) or not panel_content.strip():
         return history
     cleaned_rows = _sanitize_source_rows_payload(source_rows)
-    entry = {"panel_content": panel_content, "source_rows": cleaned_rows}
+    entry: dict[str, Any] = {"panel_content": panel_content, "source_rows": cleaned_rows}
+    if isinstance(step_id, str) and step_id.strip():
+        entry["step_id"] = step_id
 
     deduped: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -1854,7 +1894,11 @@ def _append_citation_history(
     return deduped[-max_entries:]
 
 
-def _build_citation_history_view(history: list[dict[str, Any]]) -> tuple[str | None, list[dict[str, Any]]]:
+def _build_citation_history_view(
+    history: list[dict[str, Any]],
+    *,
+    focal_step_id: str | None = None,
+) -> tuple[str | None, list[dict[str, Any]]]:
     cleaned_history = _sanitize_citation_history(history)
     if not cleaned_history:
         return None, []
@@ -1863,8 +1907,28 @@ def _build_citation_history_view(history: list[dict[str, Any]]) -> tuple[str | N
     merged_rows: list[dict[str, Any]] = []
 
     ordered_history = list(enumerate(cleaned_history, start=1))
-    for answer_number, item in reversed(ordered_history):
-        lines.append(f"## Antwort {answer_number}")
+    # Default: newest first. If focal_step_id is given, move that entry to the front.
+    display_order = list(reversed(ordered_history))
+    if isinstance(focal_step_id, str) and focal_step_id.strip():
+        focal_pos = next(
+            (i for i, (_, item) in enumerate(display_order) if item.get("step_id") == focal_step_id),
+            None,
+        )
+        if focal_pos is not None and focal_pos != 0:
+            display_order.insert(0, display_order.pop(focal_pos))
+
+    focal_found = (
+        display_order
+        and isinstance(focal_step_id, str)
+        and focal_step_id.strip()
+        and display_order[0][1].get("step_id") == focal_step_id
+    )
+    focal_answer_number = display_order[0][0] if focal_found else None
+    for answer_number, item in display_order:
+        label = f"## Antwort {answer_number}"
+        if answer_number == focal_answer_number:
+            label += " (aktuell)"
+        lines.append(label)
         answer_rows = _sanitize_source_rows_payload(item["source_rows"])
         if answer_rows:
             for row_idx, row in enumerate(answer_rows, start=1):
@@ -1976,14 +2040,10 @@ def _build_citation_elements(
     source_rows: list[dict[str, Any]],
     *,
     include_panel_text: bool = True,
-    citation_step_id: str | None = None,
 ) -> list[Any]:
     elements: list[Any] = []
     if include_panel_text:
-        if isinstance(citation_step_id, str) and citation_step_id.strip():
-            elements.append(cl.Text(name="CITATIONS_PANEL", url=_citation_panel_url(citation_step_id), display="side"))
-        else:
-            elements.append(cl.Text(name="CITATIONS_PANEL", content=panel_content, display="side"))
+        elements.append(cl.Text(name="CITATIONS_PANEL", content=panel_content, display="inline"))
     return elements
 
 
@@ -2160,13 +2220,11 @@ async def _show_citation_sidebar(
     panel_content: str,
     source_rows: list[dict[str, Any]],
     *,
-    citation_step_id: str | None = None,
     sidebar_title: str = CITATION_SIDEBAR_TITLE,
 ) -> None:
     elements = _build_citation_elements(
         panel_content,
         source_rows,
-        citation_step_id=citation_step_id,
     )
     if not elements:
         return
@@ -2904,6 +2962,7 @@ async def on_chat_resume(thread: dict[str, Any]):
                 restored_citation_history,
                 panel_content if isinstance(panel_content, str) else None,
                 valid_rows,
+                step_id=normalized_step_id,
             )
             valid_followups = _sanitize_followup_questions(followup_questions)
             if valid_followups:
@@ -3570,7 +3629,8 @@ async def open_all_citations(action: cl.Action):
     sidebar_title = CITATION_SIDEBAR_TITLE
     if show_history:
         history_panel_content, history_rows = _build_citation_history_view(
-            _sanitize_citation_history(cl.user_session.get("citation_history"))
+            _sanitize_citation_history(cl.user_session.get("citation_history")),
+            focal_step_id=payload.get("source_step_id"),
         )
         if isinstance(history_panel_content, str) and history_panel_content.strip():
             panel_content = history_panel_content
@@ -4017,8 +4077,15 @@ async def main(message: cl.Message):
         # Link explicit alias mentions like "Quelle 3: ... (S.312-313)" early,
         # before normalization potentially removes the numeric anchor.
         content = _inject_source_alias_links(content, alias_by_ref, url_by_ref)
-        # Normalize model-written "Quelle n: ..." strings to exact alias values.
-        content = _normalize_source_alias_mentions(content, alias_by_index, alias_by_ref)
+        # Normalize model-written citation tokens to exact alias values.
+        # Pass the configured token_word so non-German deployments (or system prompts
+        # that use a custom token) are handled alongside the hardcoded "Quelle" patterns.
+        content = _normalize_source_alias_mentions(
+            content,
+            alias_by_index,
+            alias_by_ref,
+            extra_token_word=get_config().citation.token_word,
+        )
         # Fallback: if model index does not match retrieved order, map by title/page similarity.
         content = _normalize_source_mentions_by_content(content, source_rows)
         # Repair model outputs like: "Quelle 1: ... (S.30)(/sources/pdf/...)" to markdown links.
@@ -4132,13 +4199,6 @@ async def main(message: cl.Message):
         if citation_panel_content:
             cl.user_session.set("citation_panel_content", citation_panel_content)
             cl.user_session.set("citation_source_rows", source_rows_for_session)
-            citation_history = _sanitize_citation_history(cl.user_session.get("citation_history"))
-            citation_history = _append_citation_history(
-                citation_history,
-                citation_panel_content,
-                source_rows_for_session,
-            )
-            cl.user_session.set("citation_history", citation_history)
         else:
             cl.user_session.set("citation_panel_content", None)
             cl.user_session.set("citation_source_rows", [])
@@ -4186,6 +4246,15 @@ async def main(message: cl.Message):
             content=render_content,
             metadata=message_metadata,
         )
+        if citation_panel_content:
+            citation_history = _sanitize_citation_history(cl.user_session.get("citation_history"))
+            citation_history = _append_citation_history(
+                citation_history,
+                citation_panel_content,
+                source_rows_for_session,
+                step_id=assistant_reply.id,
+            )
+            cl.user_session.set("citation_history", citation_history)
         actions = _build_chat_actions(
             followup_questions=followup_questions,
             has_citations_panel=bool(citation_panel_content),
@@ -4195,15 +4264,6 @@ async def main(message: cl.Message):
         )
         assistant_reply.actions = actions
         print("[DEBUG] followup_actions=", len(followup_questions), "total_actions=", len(actions))
-        if citation_panel_content:
-            _cache_citation_panel_content(assistant_reply.id, citation_panel_content)
-            panel_elements = _build_citation_elements(
-                citation_panel_content,
-                source_rows_for_session,
-                citation_step_id=assistant_reply.id,
-            )
-            assistant_reply.elements = panel_elements
-
         # Attach one inline cl.Pdf element per cited source so clicking the alias text
         # in the message body opens the PDF in the right side panel instead of a new tab.
         inline_pdf_elements = _build_inline_pdf_elements(source_rows_for_session)

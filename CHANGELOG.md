@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - `rag_retrieve` now returns `unmatched_documents` in its payload when a requested document name contributes no results. This covers both the case where the name does not exist in the index and the case where the document exists but has no chunks relevant to the query. The model can use this to inform the user of an unrecognised or mistyped document name.
 
+### Fixed
+
+- Citation tokens in non-German answers (e.g. "Source 4", "p. 12") are now normalized to the same form as German tokens, so they are recognized as source references and displayed as chips.
+- After clicking a citation chip in the sidebar, the browser back button now restores the Verlauf (citations history) panel instead of closing the sidebar entirely.
+- "Quellen anzeigen" now opens the Verlauf panel with the clicked answer shown first and labelled "(aktuell)", rather than always opening at the most recent answer.
+
 ## [0.1.0] - 2026-12-10
 
 Turned a single-purpose domain assistant into a reusable, config-driven RAG
