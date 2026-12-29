@@ -4,6 +4,8 @@
 
 # Modular RAG Template
 
+![Chat assistant](00_aisc/img/screenshot_chat.png)
+
 **🇩🇪 [Deutsche Version](README.md)** · 📖 **[Documentation](https://aihpi.github.io/pilotproject-rag-template/)**
 
 A chat assistant that answers questions about your own documents, and shows you
