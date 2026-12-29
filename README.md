@@ -29,6 +29,8 @@ für den durchsuchbaren Text und [Docling](https://github.com/DS4SD/docling) zum
 Lesen der PDFs.
 </details>
 
+![Chat-Assistent](00_aisc/img/screenshot_chat.png)
+
 ---
 
 ## Was du brauchst

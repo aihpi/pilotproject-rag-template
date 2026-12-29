@@ -27,6 +27,8 @@ to talk to the AI models, [Qdrant](https://qdrant.tech) to store the searchable
 text, and [Docling](https://github.com/DS4SD/docling) to read PDFs.
 </details>
 
+![Chat assistant](00_aisc/img/screenshot_chat.png)
+
 ---
 
 ## What you need
