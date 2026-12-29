@@ -237,6 +237,76 @@ def test_normalize_source_alias_mentions_non_german_token():
     assert unchanged == "Source 1: Methods (S.5)", "without extra_token_word: no change"
 
 
+# --------------------------------------------------------------------------- #
+# Citation panel sidebar: display mode must not conflict with cl.Pdf chip view
+# --------------------------------------------------------------------------- #
+def test_citation_panel_element_uses_inline_display(monkeypatch):
+    """The CITATIONS_PANEL element must use display='inline', not 'side'.
+
+    With display='side', the element shares Chainlit's sideView mechanism with
+    cl.Pdf chips, causing layout conflicts when both are shown. The companion fix
+    in public/custom.js intercepts the sideView back-button click and re-opens the
+    citations panel, but only when CITATIONS_PANEL is display='inline' (not sideView).
+    """
+    import app
+
+    captured: dict = {}
+
+    class _MockText:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(app.cl, "Text", _MockText)
+
+    result = app._build_citation_elements("some panel content", [])
+    assert result, "must return at least one element"
+    assert captured.get("display") == "inline", (
+        "display='side' on the CITATIONS_PANEL element conflicts with cl.Pdf chip "
+        "sideView and causes the back button to close the panel instead of restoring it"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Citation history: 'Quellen anzeigen' must surface the clicked answer first
+# --------------------------------------------------------------------------- #
+def test_build_citation_history_view_focal_step_comes_first():
+    """When 'Quellen anzeigen' is clicked on a specific answer, that answer's
+    citations must be shown first in the Verlauf panel.
+
+    Without the fix, the history was always newest-first. Clicking 'Quellen anzeigen'
+    on 'Antwort 1' opened the panel at 'Antwort 2', requiring the user to scroll past
+    all newer answers to find what they clicked for.
+    """
+    import app
+
+    history = [
+        {"panel_content": "Panel A", "source_rows": [], "step_id": "step-1"},
+        {"panel_content": "Panel B", "source_rows": [], "step_id": "step-2"},
+    ]
+
+    # Default order: newest first (step-2 = Antwort 2 is first)
+    content, _ = app._build_citation_history_view(history)
+    assert content.index("Antwort 2") < content.index("Antwort 1"), "default: newest first"
+
+    # Focal on the older step: Antwort 1 must come first
+    content_older, _ = app._build_citation_history_view(history, focal_step_id="step-1")
+    assert content_older.index("Antwort 1") < content_older.index("Antwort 2"), (
+        "focal on older step must surface it first"
+    )
+
+    # Focal on the newer step: same as default newest-first
+    content_newer, _ = app._build_citation_history_view(history, focal_step_id="step-2")
+    assert content_newer.index("Antwort 2") < content_newer.index("Antwort 1"), (
+        "focal on already-first step must keep default order"
+    )
+
+    # Unknown focal_step_id: falls back to default order
+    content_unknown, _ = app._build_citation_history_view(history, focal_step_id="nonexistent")
+    assert content_unknown.index("Antwort 2") < content_unknown.index("Antwort 1"), (
+        "unknown focal_step_id must fall back to default newest-first order"
+    )
+
+
 def test_a_clamped_window_still_contains_the_section_it_was_asked_about(monkeypatch):
     """`expand_context` sorts ascending, so clamping with `selected[:cap]` returned
     the head of the document. Asked about section 350 with a 300 window it handed
