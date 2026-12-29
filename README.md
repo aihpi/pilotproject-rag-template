@@ -4,8 +4,6 @@
 
 # Modulares RAG-Template
 
-![Chat-Assistent](00_aisc/img/screenshot_chat.png)
-
 **🇬🇧 [English version](README.en.md)** · 📖 **[Dokumentation](https://aihpi.github.io/pilotproject-rag-template/de/)**
 
 Ein Chat-Assistent, der Fragen zu deinen eigenen Dokumenten beantwortet und dir
@@ -30,6 +28,8 @@ für die Verbindung zu den KI-Modellen, [Qdrant](https://qdrant.tech) als Speich
 für den durchsuchbaren Text und [Docling](https://github.com/DS4SD/docling) zum
 Lesen der PDFs.
 </details>
+
+![Chat-Assistent](00_aisc/img/screenshot_chat.png)
 
 ---
 

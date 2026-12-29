@@ -4,8 +4,6 @@
 
 # Modular RAG Template
 
-![Chat assistant](00_aisc/img/screenshot_chat.png)
-
 **🇩🇪 [Deutsche Version](README.md)** · 📖 **[Documentation](https://aihpi.github.io/pilotproject-rag-template/)**
 
 A chat assistant that answers questions about your own documents, and shows you
@@ -28,6 +26,8 @@ Setting it up means editing one settings file. You do not need to write any code
 to talk to the AI models, [Qdrant](https://qdrant.tech) to store the searchable
 text, and [Docling](https://github.com/DS4SD/docling) to read PDFs.
 </details>
+
+![Chat assistant](00_aisc/img/screenshot_chat.png)
 
 ---
 
