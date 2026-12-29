@@ -1917,8 +1917,12 @@ def _build_citation_history_view(
         if focal_pos is not None and focal_pos != 0:
             display_order.insert(0, display_order.pop(focal_pos))
 
+    focal_answer_number = display_order[0][0] if focal_step_id and display_order else None
     for answer_number, item in display_order:
-        lines.append(f"## Antwort {answer_number}")
+        label = f"## Antwort {answer_number}"
+        if answer_number == focal_answer_number and isinstance(focal_step_id, str) and focal_step_id.strip():
+            label += " (aktuell)"
+        lines.append(label)
         answer_rows = _sanitize_source_rows_payload(item["source_rows"])
         if answer_rows:
             for row_idx, row in enumerate(answer_rows, start=1):
@@ -2030,14 +2034,10 @@ def _build_citation_elements(
     source_rows: list[dict[str, Any]],
     *,
     include_panel_text: bool = True,
-    citation_step_id: str | None = None,
 ) -> list[Any]:
     elements: list[Any] = []
     if include_panel_text:
-        if isinstance(citation_step_id, str) and citation_step_id.strip():
-            elements.append(cl.Text(name="CITATIONS_PANEL", url=_citation_panel_url(citation_step_id), display="inline"))
-        else:
-            elements.append(cl.Text(name="CITATIONS_PANEL", content=panel_content, display="inline"))
+        elements.append(cl.Text(name="CITATIONS_PANEL", content=panel_content, display="inline"))
     return elements
 
 
@@ -2214,13 +2214,11 @@ async def _show_citation_sidebar(
     panel_content: str,
     source_rows: list[dict[str, Any]],
     *,
-    citation_step_id: str | None = None,
     sidebar_title: str = CITATION_SIDEBAR_TITLE,
 ) -> None:
     elements = _build_citation_elements(
         panel_content,
         source_rows,
-        citation_step_id=citation_step_id,
     )
     if not elements:
         return
@@ -4260,9 +4258,6 @@ async def main(message: cl.Message):
         )
         assistant_reply.actions = actions
         print("[DEBUG] followup_actions=", len(followup_questions), "total_actions=", len(actions))
-        if citation_panel_content:
-            _cache_citation_panel_content(assistant_reply.id, citation_panel_content)
-
         # Attach one inline cl.Pdf element per cited source so clicking the alias text
         # in the message body opens the PDF in the right side panel instead of a new tab.
         inline_pdf_elements = _build_inline_pdf_elements(source_rows_for_session)
